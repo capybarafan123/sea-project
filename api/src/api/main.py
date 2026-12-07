@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -7,11 +8,16 @@ from sqlalchemy.orm import Session
 from . import models, schemas
 from .database import Base, engine, get_db
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("agile.api")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # Create any missing tables when the app starts
     Base.metadata.create_all(bind=engine)
     yield
+
 
 app = FastAPI(title="Agile Board API", lifespan=lifespan)
 
@@ -30,3 +36,32 @@ def read_board(board_id: int, db: Session = Depends(get_db)):
     if board is None:
         raise HTTPException(status_code=404, detail="Board not found")
     return board
+
+
+@app.patch("/tickets/{ticket_id}", response_model=schemas.TicketRead)
+def update_ticket(
+    ticket_id: int, changes: schemas.TicketUpdate, db: Session = Depends(get_db)
+):
+    ticket = db.get(models.Ticket, ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="Ticket not found")
+
+    data = changes.model_dump(exclude_unset=True)
+    new_column_id = data.pop("column_id", None)
+
+    if new_column_id is not None and new_column_id != ticket.column_id:
+        new_column = db.get(models.BoardColumn, new_column_id)
+        if new_column is None or new_column.board_id != ticket.column.board_id:
+            raise HTTPException(
+                status_code=422, detail="That column does not exist on this ticket's board"
+            )
+        ticket.position = len(new_column.tickets)  # add to the bottom of the new column
+        ticket.column = new_column
+
+    for field, value in data.items():
+        setattr(ticket, field, value)
+
+    db.commit()
+    db.refresh(ticket)
+    logger.info("Updated ticket %s (fields: %s)", ticket.key, ", ".join(changes.model_fields_set))
+    return ticket

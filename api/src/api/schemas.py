@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
 
 from .models import Priority
 
@@ -32,3 +34,24 @@ class BoardRead(BaseModel):
     id: int
     name: str
     columns: list[ColumnRead]
+
+TicketTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Assignee = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
+
+class TicketUpdate(BaseModel):
+    """Body of PATCH /tickets/{id}. Only the fields that are sent get changed."""
+
+    title: TicketTitle | None = None
+    description: str | None = None
+    priority: Priority | None = None
+    assignee: Assignee | None = None
+    column_id: int | None = None
+
+    @field_validator("title", "priority", "column_id")
+    @classmethod
+    def reject_explicit_null(cls, value):
+        # These may be left out, but a ticket must always have them,
+        # so sending null for them is an error.
+        if value is None:
+            raise ValueError("cannot be null")
+        return value
