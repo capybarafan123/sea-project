@@ -1,0 +1,110 @@
+import {
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+
+import { type Priority, type Ticket } from '../api/types';
+import { useState } from 'react';
+
+
+const priorities: Priority[] = ['Highest', 'High', 'Medium', 'Low'];
+
+interface TicketFormProps {
+  ticket: Ticket;
+  onClose: () => void;
+  onSave: (ticket: Ticket) => void;
+}
+
+export default function TicketForm({ ticket, onClose, onSave }: TicketFormProps) {
+  // Edit a copy; the board only changes when the user saves
+  const [draft, setDraft] = useState<Ticket>(ticket);
+  const titleMissing = draft.title.trim() === '';
+
+  function update<K extends keyof Ticket>(field: K, value: Ticket[K]) {
+    setDraft((prev) => ({ ...prev, [field]: value }));
+  }
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Stack direction="row" sx={{ alignItems: 'center', px: 3, py: 1.5 }}>
+        <Typography variant="h3" color="text.secondary">
+          {ticket.key}
+        </Typography>
+        <Box sx={{ flexGrow: 1 }} />
+        <IconButton aria-label="Close" onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
+      </Stack>
+      <Divider />
+
+      <Stack spacing={2.5} sx={{ p: 3, flex: 1, overflowY: 'auto' }}>
+        <TextField
+          label="Title"
+          value={draft.title}
+          onChange={(e) => update('title', e.target.value)}
+          error={titleMissing}
+          helperText={titleMissing ? 'Enter a title for the ticket' : ' '}
+          required
+          multiline
+          fullWidth
+        />
+        <TextField
+          label="Description"
+          value={draft.description ?? ''}
+          onChange={(e) => update('description', e.target.value)}
+          multiline
+          minRows={6}
+          fullWidth
+        />
+        {/* <TextField
+          select
+          label="Status"
+          value={draft.column_id}
+          onChange={(e) => update('column_id', e.target.value)}
+        >
+          {columns.map((column) => (
+            <MenuItem key={column.id} value={column.id}>
+              {column.title}
+            </MenuItem>
+          ))}
+        </TextField> */}
+        <TextField
+          select
+          label="Priority"
+          value={draft.priority}
+          onChange={(e) => update('priority', e.target.value as Priority)}
+        >
+          {priorities.map((priority: Priority) => (
+            <MenuItem key={priority} value={priority}>
+              {priority}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          label="Assignee"
+          value={draft.assignee ?? ''}
+          onChange={(e) => update('assignee', e.target.value || null)}
+        />
+      </Stack>
+
+      <Divider />
+      <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', p: 2 }}>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          variant="contained"
+          disabled={titleMissing}
+          onClick={() => onSave({ ...draft, title: draft.title.trim() })}
+        >
+          Save changes
+        </Button>
+      </Stack>
+    </Box>
+  );
+}
