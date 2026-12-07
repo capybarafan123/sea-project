@@ -1,15 +1,39 @@
 import { useState } from "react";
 
 import TicketDrawer from "./TicketDrawer";
-import { Alert, Box, Button, CircularProgress, Container } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  TextField,
+} from "@mui/material";
 import React from "react";
 import TicketColumn from "./TicketColumn";
 
-import { useBoard } from "../hooks/useBoard";
+import { useBoard, useUpdateTicket } from "../hooks/useBoard";
+import type { Ticket } from "../api/types";
 
-export default function TicketBoard({ boardId }: { boardId: number }) {
+interface TicketBoardProps {
+  boardId: number;
+}
+
+export default function TicketBoard({ boardId }: TicketBoardProps) {
   const { data: board, isPending, isError, error, refetch } = useBoard(boardId);
   const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
+  const updateTicket = useUpdateTicket(boardId);
+
+  function handleSave(ticketId: number, changes: Partial<Ticket>) {
+    updateTicket.mutate(
+      { ticketId, changes },
+      {
+        onSuccess: () => {
+          setSelectedTicketId(null);
+        },
+      },
+    );
+  }
 
   if (isPending) {
     return <CircularProgress />;
@@ -38,25 +62,36 @@ export default function TicketBoard({ boardId }: { boardId: number }) {
       .find((t) => t.id === selectedTicketId) ?? null;
 
   return (
-    <React.Fragment>
+    <>
       <Container
         maxWidth={false}
+        disableGutters
         sx={{
           flex: 1,
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
-          py: 2,
+          p: 1.5,
+          gap: 1.5,
         }}
       >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <TextField
+            label="Filter tickets"
+            variant="outlined"
+            sx={{ flex: 1 }}
+          />
+          <Button variant="text" sx={{ flexShrink: 0 }}>
+            Edit board
+          </Button>
+        </Box>
         <Box
           sx={{
             flex: 1,
             minHeight: 0,
             display: "flex",
-            gap: 2,
+            gap: 1.5,
             overflowX: "auto",
-            pb: 1,
           }}
         >
           {board.columns.map((column) => (
@@ -70,11 +105,13 @@ export default function TicketBoard({ boardId }: { boardId: number }) {
         </Box>
       </Container>
       <TicketDrawer
-        ticket={selectedTicket}
+        columns={board.columns}
+        selectedTicket={selectedTicket}
         onClose={() => {
           setSelectedTicketId(null);
         }}
+        onSave={handleSave}
       />
-    </React.Fragment>
+    </>
   );
 }

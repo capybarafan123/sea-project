@@ -1,6 +1,3 @@
-// Where server data meets React. Components use these hooks and never
-// call fetch, handle promises or manage loading state themselves.
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getBoard, updateTicket } from "../api/boards";

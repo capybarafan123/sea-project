@@ -1,37 +1,40 @@
 import { Drawer } from "@mui/material";
 
-import { type Ticket } from "../api/types";
+import { type Ticket, type Column } from "../api/types";
 import React from "react";
 
 import TicketForm from "./TicketForm";
 
-export default function TicketDrawer({
-  ticket,
-  onClose,
-}: {
-  ticket: Ticket | null;
+interface TicketDrawerProps {
+  columns: Column[];
+  selectedTicket: Ticket | null;
   onClose: () => void;
-}) {
-  function onSave(ticket: Ticket): void {
-    throw new Error("Function not implemented.");
-  }
+  onSave: (ticketId: number, changes: Partial<Ticket>) => void;
+}
 
+export default function TicketDrawer({
+  columns,
+  selectedTicket,
+  onClose,
+  onSave,
+}: TicketDrawerProps) {
   return (
     <Drawer
       anchor="right"
-      open={ticket !== null}
+      open={selectedTicket !== null}
       onClose={onClose}
-      slotProps={{ paper: { sx: { width: "70vw" } } }}
+      slotProps={{ paper: { sx: { width: "70vw", zIndex: 100 } } }}
     >
-      {ticket && (
-        <React.Fragment>
+      {selectedTicket && (
+        <>
           <TicketForm
-            key={ticket.id}
-            ticket={ticket}
+            columns={columns}
+            key={selectedTicket.id}
+            ticket={selectedTicket}
             onClose={onClose}
             onSave={onSave}
           />
-        </React.Fragment>
+        </>
       )}
     </Drawer>
   );

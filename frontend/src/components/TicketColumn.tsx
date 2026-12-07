@@ -4,15 +4,16 @@ import TicketCard from "./TicketCard";
 
 import { type Ticket, type Column } from "../api/types";
 
-export default function TicketColumn({
-  column,
-  selectedTicketId,
-  setSelectedTicketId,
-}: {
+interface TicketColumnProps {
   column: Column;
   selectedTicketId: number | null;
   setSelectedTicketId: (ticketId: number) => void;
-}) {
+}
+
+export default function TicketColumn({
+  column,
+  setSelectedTicketId,
+}: TicketColumnProps) {
   const columnTickets = column.tickets;
 
   return (
@@ -21,7 +22,7 @@ export default function TicketColumn({
       variant="outlined"
       sx={{
         flex: "1 0 260px",
-        p: 1.5,
+        p: 1,
         bgcolor: "grey.100",
         display: "flex",
         flexDirection: "column",
@@ -44,7 +45,6 @@ export default function TicketColumn({
           <TicketCard
             ticket={ticket}
             key={ticket.id}
-            selectedTicketId={selectedTicketId}
             setSelectedTicketId={setSelectedTicketId}
           />
         ))}

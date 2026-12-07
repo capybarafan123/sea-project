@@ -10,23 +10,24 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-import { type Priority, type Ticket } from "../api/types";
+import { type Priority, type Ticket, type Column } from "../api/types";
 import { useState } from "react";
 
 const priorities: Priority[] = ["Highest", "High", "Medium", "Low"];
 
 interface TicketFormProps {
   ticket: Ticket;
+  columns: Column[];
   onClose: () => void;
-  onSave: (ticket: Ticket) => void;
+  onSave: (ticketId: number, changes: Partial<Ticket>) => void;
 }
 
 export default function TicketForm({
   ticket,
+  columns,
   onClose,
   onSave,
 }: TicketFormProps) {
-  // Edit a copy; the board only changes when the user saves
   const [draft, setDraft] = useState<Ticket>(ticket);
   const titleMissing = draft.title.trim() === "";
 
@@ -66,18 +67,18 @@ export default function TicketForm({
           minRows={6}
           fullWidth
         />
-        {/* <TextField
+        <TextField
           select
           label="Status"
           value={draft.column_id}
-          onChange={(e) => update('column_id', e.target.value)}
+          onChange={(e) => update("column_id", parseInt(e.target.value))}
         >
           {columns.map((column) => (
             <MenuItem key={column.id} value={column.id}>
               {column.title}
             </MenuItem>
           ))}
-        </TextField> */}
+        </TextField>
         <TextField
           select
           label="Priority"
@@ -107,7 +108,9 @@ export default function TicketForm({
         <Button
           variant="contained"
           disabled={titleMissing}
-          onClick={() => onSave({ ...draft, title: draft.title.trim() })}
+          onClick={() =>
+            onSave(ticket.id, { ...draft, title: draft.title.trim() })
+          }
         >
           Save changes
         </Button>

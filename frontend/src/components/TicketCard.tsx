@@ -30,28 +30,68 @@ const priorityColour: Record<Priority, ChipProps["color"]> = {
   Low: "default",
 };
 
+const DESCRIPTION_PREVIEW_LINES = 2;
+
+interface TicketCardProps {
+  ticket: Ticket;
+  setSelectedTicketId: (ticketId: number) => void;
+}
+
 export default function TicketCard({
   ticket,
-  selectedTicketId,
   setSelectedTicketId,
-}: {
-  ticket: Ticket;
-  selectedTicketId: number | null;
-  setSelectedTicketId: (ticketId: number) => void;
-}) {
+}: TicketCardProps) {
   return (
-    <Card key={ticket.id}>
+    <Card
+      sx={{
+        flexShrink: 0,
+
+        borderRadius: 1,
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
       <CardActionArea
-        onClick={() => {
-          setSelectedTicketId(ticket.id);
+        onClick={() => setSelectedTicketId(ticket.id)}
+        sx={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "stretch",
         }}
       >
-        <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
-          <Typography variant="body2" gutterBottom>
-            {ticket.title}
-          </Typography>
+        <CardContent
+          sx={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.5,
+            p: 1.5,
+            "&:last-child": { pb: 1.5 },
+          }}
+        >
+          <Typography variant="body1">{ticket.title}</Typography>
 
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          {ticket.description && (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                display: "-webkit-box",
+                WebkitLineClamp: DESCRIPTION_PREVIEW_LINES,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                wordBreak: "break-word",
+              }}
+            >
+              {ticket.description}
+            </Typography>
+          )}
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", mt: "auto", pt: 1 }}
+          >
             <Typography variant="caption" color="text.secondary">
               {ticket.key}
             </Typography>
