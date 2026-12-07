@@ -7,14 +7,13 @@ import {
   Stack,
   TextField,
   Typography,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 
-import { type Priority, type Ticket } from '../api/types';
-import { useState } from 'react';
+import { type Priority, type Ticket } from "../api/types";
+import { useState } from "react";
 
-
-const priorities: Priority[] = ['Highest', 'High', 'Medium', 'Low'];
+const priorities: Priority[] = ["Highest", "High", "Medium", "Low"];
 
 interface TicketFormProps {
   ticket: Ticket;
@@ -22,18 +21,22 @@ interface TicketFormProps {
   onSave: (ticket: Ticket) => void;
 }
 
-export default function TicketForm({ ticket, onClose, onSave }: TicketFormProps) {
+export default function TicketForm({
+  ticket,
+  onClose,
+  onSave,
+}: TicketFormProps) {
   // Edit a copy; the board only changes when the user saves
   const [draft, setDraft] = useState<Ticket>(ticket);
-  const titleMissing = draft.title.trim() === '';
+  const titleMissing = draft.title.trim() === "";
 
   function update<K extends keyof Ticket>(field: K, value: Ticket[K]) {
     setDraft((prev) => ({ ...prev, [field]: value }));
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Stack direction="row" sx={{ alignItems: 'center', px: 3, py: 1.5 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <Stack direction="row" sx={{ alignItems: "center", px: 3, py: 1.5 }}>
         <Typography variant="h3" color="text.secondary">
           {ticket.key}
         </Typography>
@@ -44,21 +47,21 @@ export default function TicketForm({ ticket, onClose, onSave }: TicketFormProps)
       </Stack>
       <Divider />
 
-      <Stack spacing={2.5} sx={{ p: 3, flex: 1, overflowY: 'auto' }}>
+      <Stack spacing={2.5} sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         <TextField
           label="Title"
           value={draft.title}
-          onChange={(e) => update('title', e.target.value)}
+          onChange={(e) => update("title", e.target.value)}
           error={titleMissing}
-          helperText={titleMissing ? 'Enter a title for the ticket' : ' '}
+          helperText={titleMissing ? "Enter a title for the ticket" : " "}
           required
           multiline
           fullWidth
         />
         <TextField
           label="Description"
-          value={draft.description ?? ''}
-          onChange={(e) => update('description', e.target.value)}
+          value={draft.description ?? ""}
+          onChange={(e) => update("description", e.target.value)}
           multiline
           minRows={6}
           fullWidth
@@ -79,7 +82,7 @@ export default function TicketForm({ ticket, onClose, onSave }: TicketFormProps)
           select
           label="Priority"
           value={draft.priority}
-          onChange={(e) => update('priority', e.target.value as Priority)}
+          onChange={(e) => update("priority", e.target.value as Priority)}
         >
           {priorities.map((priority: Priority) => (
             <MenuItem key={priority} value={priority}>
@@ -89,13 +92,17 @@ export default function TicketForm({ ticket, onClose, onSave }: TicketFormProps)
         </TextField>
         <TextField
           label="Assignee"
-          value={draft.assignee ?? ''}
-          onChange={(e) => update('assignee', e.target.value || null)}
+          value={draft.assignee ?? ""}
+          onChange={(e) => update("assignee", e.target.value || null)}
         />
       </Stack>
 
       <Divider />
-      <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', p: 2 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ justifyContent: "flex-end", p: 2 }}
+      >
         <Button onClick={onClose}>Cancel</Button>
         <Button
           variant="contained"

@@ -1,6 +1,6 @@
-export type Priority = 'Highest' | 'High' | 'Medium' | 'Low';
+export type Priority = "Highest" | "High" | "Medium" | "Low";
 
-export const PRIORITIES: Priority[] = ['Highest', 'High', 'Medium', 'Low'];
+export const PRIORITIES: Priority[] = ["Highest", "High", "Medium", "Low"];
 
 export interface Ticket {
   id: number;
@@ -28,5 +28,5 @@ export interface Board {
 
 // Body of PATCH /tickets/{id}: every field optional, only sent fields change
 export type TicketUpdate = Partial<
-  Pick<Ticket, 'title' | 'description' | 'priority' | 'assignee' | 'column_id'>
+  Pick<Ticket, "title" | "description" | "priority" | "assignee" | "column_id">
 >;

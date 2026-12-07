@@ -1,16 +1,19 @@
-import {
-  Drawer,
-} from '@mui/material';
+import { Drawer } from "@mui/material";
 
-import { type Ticket } from '../api/types';
-import React from 'react';
+import { type Ticket } from "../api/types";
+import React from "react";
 
-import TicketForm from './TicketForm'
+import TicketForm from "./TicketForm";
 
-export default function TicketDrawer({ ticket, onClose }: { ticket: Ticket | null, onClose: () => void }) {
-
+export default function TicketDrawer({
+  ticket,
+  onClose,
+}: {
+  ticket: Ticket | null;
+  onClose: () => void;
+}) {
   function onSave(ticket: Ticket): void {
-    throw new Error('Function not implemented.');
+    throw new Error("Function not implemented.");
   }
 
   return (
@@ -18,13 +21,18 @@ export default function TicketDrawer({ ticket, onClose }: { ticket: Ticket | nul
       anchor="right"
       open={ticket !== null}
       onClose={onClose}
-      slotProps={{ paper: { sx: { width: '70vw' } } }}
+      slotProps={{ paper: { sx: { width: "70vw" } } }}
     >
       {ticket && (
         <React.Fragment>
-          <TicketForm key={ticket.id} ticket={ticket} onClose={onClose} onSave={onSave} />
+          <TicketForm
+            key={ticket.id}
+            ticket={ticket}
+            onClose={onClose}
+            onSave={onSave}
+          />
         </React.Fragment>
       )}
     </Drawer>
-  )
+  );
 }
