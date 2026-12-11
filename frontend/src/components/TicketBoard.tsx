@@ -5,15 +5,22 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
+
   Container,
   TextField,
 } from "@mui/material";
-import React from "react";
+
 import TicketColumn from "./TicketColumn";
 
-import { useBoard, useUpdateTicket } from "../hooks/useBoard";
-import type { Ticket } from "../api/types";
+import {
+  useBoard,
+  useDeleteTicket,
+  useUpdateBoard,
+  useUpdateTicket,
+} from "../hooks/useBoard";
+import type { BoardUpdate, TicketUpdate } from "../api/types";
+import EditBoardDrawer from "./EditBoardDrawer";
+import BoardSkeleton from "./BoardSkeleton";
 
 interface TicketBoardProps {
   boardId: number;
@@ -23,8 +30,29 @@ export default function TicketBoard({ boardId }: TicketBoardProps) {
   const { data: board, isPending, isError, error, refetch } = useBoard(boardId);
   const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
   const updateTicket = useUpdateTicket(boardId);
+  const updateBoard = useUpdateBoard();
+  const deleteTicket = useDeleteTicket(boardId);
+  const [editBoardDrawerOpen, setEditBoardDrawerOpen] = useState(false);
 
-  function handleSave(ticketId: number, changes: Partial<Ticket>) {
+  const handleCloseTicketDrawer = () => {
+    setSelectedTicketId(null);
+  };
+  const handleCloseEditBoardDrawer = () => {
+    setEditBoardDrawerOpen(false);
+  };
+
+  function handleBoardSave(boardId: number, changes: BoardUpdate) {
+    updateBoard.mutate(
+      { boardId, changes },
+      {
+        onSuccess: () => {
+          setEditBoardDrawerOpen(false);
+        },
+      },
+    );
+  }
+
+  function handleTicketSave(ticketId: number, changes: TicketUpdate) {
     updateTicket.mutate(
       { ticketId, changes },
       {
@@ -35,8 +63,19 @@ export default function TicketBoard({ boardId }: TicketBoardProps) {
     );
   }
 
+  function handleTicketDelete(ticketId: number) {
+    deleteTicket.mutate(
+      { ticketId },
+      {
+        onSuccess: () => {
+          setSelectedTicketId(null);
+        },
+      },
+    );
+  }
+
   if (isPending) {
-    return <CircularProgress />;
+    return <BoardSkeleton columnCount={6} />;
   }
 
   if (isError) {
@@ -81,7 +120,11 @@ export default function TicketBoard({ boardId }: TicketBoardProps) {
             variant="outlined"
             sx={{ flex: 1 }}
           />
-          <Button variant="text" sx={{ flexShrink: 0 }}>
+          <Button
+            variant="text"
+            sx={{ flexShrink: 0 }}
+            onClick={() => setEditBoardDrawerOpen(true)}
+          >
             Edit board
           </Button>
         </Box>
@@ -106,11 +149,20 @@ export default function TicketBoard({ boardId }: TicketBoardProps) {
       </Container>
       <TicketDrawer
         columns={board.columns}
+        pending={updateTicket.isPending}
+        error={updateTicket.error?.message}
         selectedTicket={selectedTicket}
-        onClose={() => {
-          setSelectedTicketId(null);
-        }}
-        onSave={handleSave}
+        onClose={handleCloseTicketDrawer}
+        onSave={handleTicketSave}
+        onDelete={handleTicketDelete}
+      />
+      <EditBoardDrawer
+        board={board}
+        pending={updateBoard.isPending}
+        error={updateBoard.error?.message}
+        drawerOpen={editBoardDrawerOpen}
+        onClose={handleCloseEditBoardDrawer}
+        onSave={handleBoardSave}
       />
     </>
   );

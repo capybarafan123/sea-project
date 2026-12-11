@@ -1,7 +1,6 @@
 import { Drawer } from "@mui/material";
 
-import { type Ticket, type Column } from "../api/types";
-import React from "react";
+import { type Ticket, type Column, type TicketUpdate } from "../api/types";
 
 import TicketForm from "./TicketForm";
 
@@ -9,7 +8,10 @@ interface TicketDrawerProps {
   columns: Column[];
   selectedTicket: Ticket | null;
   onClose: () => void;
-  onSave: (ticketId: number, changes: Partial<Ticket>) => void;
+  onSave: (ticketId: number, changes: TicketUpdate) => void;
+  onDelete: (ticketId: number) => void;
+  pending?: boolean;
+  error?: string | null;
 }
 
 export default function TicketDrawer({
@@ -17,6 +19,9 @@ export default function TicketDrawer({
   selectedTicket,
   onClose,
   onSave,
+  onDelete,
+  pending,
+  error,
 }: TicketDrawerProps) {
   return (
     <Drawer
@@ -33,6 +38,9 @@ export default function TicketDrawer({
             ticket={selectedTicket}
             onClose={onClose}
             onSave={onSave}
+            onDelete={onDelete}
+            pending={pending}
+            error={error}
           />
         </>
       )}

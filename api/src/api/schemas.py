@@ -55,3 +55,17 @@ class TicketUpdate(BaseModel):
         if value is None:
             raise ValueError("cannot be null")
         return value
+
+class BoardUpdate(BaseModel):
+    """Body of PATCH /boards/{id}. Only the fields that are sent get changed."""
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)] | None = None
+
+    @field_validator("name")
+    @classmethod
+    def reject_explicit_null(cls, value):
+        # This may be left out, but a board must always have a name,
+        # so sending null for it is an error.
+        if value is None:
+            raise ValueError("cannot be null")
+        return value

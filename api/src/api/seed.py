@@ -90,6 +90,27 @@ def seed(reset: bool = False) -> None:
             )
 
         db.add(board)
+
+        board2 = Board(name="Agile Board 2", key_prefix="AB")
+        board2.columns = [
+            BoardColumn(title=title, position=i) for i, title in enumerate(COLUMN_TITLES)
+        ]
+
+        rng = random.Random(RANDOM_SEED)
+        all_tickets = generate_tickets(GENERATED_TICKET_COUNT, rng)
+
+        for col_index, title, priority, assignee in all_tickets:
+            column = board2.columns[col_index]
+            column.tickets.append(
+                Ticket(
+                    title=title,
+                    priority=priority,
+                    assignee=assignee,
+                    position=len(column.tickets),
+                )
+            )
+
+        db.add(board2)
         db.commit()
         print(f"Seeded demo board with {len(all_tickets)} tickets.")
 

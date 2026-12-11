@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Divider,
@@ -10,7 +11,12 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-import { type Priority, type Ticket, type Column } from "../api/types";
+import {
+  type Priority,
+  type Ticket,
+  type Column,
+  type TicketUpdate,
+} from "../api/types";
 import { useState } from "react";
 
 const priorities: Priority[] = ["Highest", "High", "Medium", "Low"];
@@ -19,7 +25,10 @@ interface TicketFormProps {
   ticket: Ticket;
   columns: Column[];
   onClose: () => void;
-  onSave: (ticketId: number, changes: Partial<Ticket>) => void;
+  onSave: (ticketId: number, changes: TicketUpdate) => void;
+  onDelete: (ticketId: number) => void;
+  pending?: boolean;
+  error?: string | null;
 }
 
 export default function TicketForm({
@@ -27,6 +36,9 @@ export default function TicketForm({
   columns,
   onClose,
   onSave,
+  onDelete,
+  pending,
+  error,
 }: TicketFormProps) {
   const [draft, setDraft] = useState<Ticket>(ticket);
   const titleMissing = draft.title.trim() === "";
@@ -35,8 +47,24 @@ export default function TicketForm({
     setDraft((prev) => ({ ...prev, [field]: value }));
   }
 
+  const handleSave = () =>
+    onSave(ticket.id, {
+      title: draft.title.trim(),
+      description: draft.description?.trim() || null,
+      priority: draft.priority,
+      assignee: draft.assignee?.trim() || null,
+      column_id: draft.column_id,
+    });
+  const handleDelete = () => onDelete(ticket.id);
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      {error && (
+        <Box sx={{ p: 2 }}>
+          <Alert severity="error">{error}</Alert>
+        </Box>
+      )}
+
       <Stack direction="row" sx={{ alignItems: "center", px: 3, py: 1.5 }}>
         <Typography variant="h3" color="text.secondary">
           {ticket.key}
@@ -102,15 +130,23 @@ export default function TicketForm({
       <Stack
         direction="row"
         spacing={1}
-        sx={{ justifyContent: "flex-end", p: 2 }}
+        useFlexGap
+        sx={{ alignItems: "center", p: 2 }}
       >
+        <Button
+          color="error"
+          onClick={handleDelete}
+          sx={{ mr: "auto" }}
+          loading={pending}
+        >
+          Delete
+        </Button>
         <Button onClick={onClose}>Cancel</Button>
         <Button
+          loading={pending}
           variant="contained"
           disabled={titleMissing}
-          onClick={() =>
-            onSave(ticket.id, { ...draft, title: draft.title.trim() })
-          }
+          onClick={handleSave}
         >
           Save changes
         </Button>

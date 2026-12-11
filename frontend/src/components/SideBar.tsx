@@ -9,9 +9,11 @@ import {
   ListItemText,
   Divider,
   ListSubheader,
+  Skeleton,
 } from "@mui/material";
 
 import PeopleIcon from "@mui/icons-material/People";
+import { useBoards } from "../hooks/useBoard";
 
 interface SideBarProps {
   setPage: (page: string) => void;
@@ -19,6 +21,9 @@ interface SideBarProps {
 
 export default function SideBar({ setPage }: SideBarProps) {
   const drawerWidth = 240;
+
+  const { data: boards, isPending, isError } = useBoards();
+
   return (
     <Drawer
       variant="permanent"
@@ -33,13 +38,29 @@ export default function SideBar({ setPage }: SideBarProps) {
       <Box sx={{ overflow: "auto" }}>
         <List>
           <ListSubheader>Boards</ListSubheader>
-          {["Board 1", "Board 2", "Board 3", "Board 4"].map((text) => (
-            <ListItem key={text} disablePadding>
-              <ListItemButton onClick={() => setPage(text.toLowerCase())}>
-                <ListItemText primary={text} />
-              </ListItemButton>
+          {isPending ? (
+            [...Array(5)].map((_, index) => (
+              <Skeleton
+                key={index}
+                variant="rectangular"
+                width={210}
+                height={40}
+                sx={{ margin: 1 }}
+              />
+            ))
+          ) : isError ? (
+            <ListItem>
+              <ListItemText primary="Error loading boards" />
             </ListItem>
-          ))}
+          ) : (
+            boards?.map((board) => (
+              <ListItem key={board.id} disablePadding>
+                <ListItemButton onClick={() => setPage(`board ${board.id}`)}>
+                  <ListItemText primary={board.name} />
+                </ListItemButton>
+              </ListItem>
+            ))
+          )}
         </List>
         <Divider />
         <List>

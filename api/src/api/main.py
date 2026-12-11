@@ -1,3 +1,4 @@
+from time import sleep
 import logging
 from contextlib import asynccontextmanager
 
@@ -32,16 +33,32 @@ app.add_middleware(
 
 @app.get("/boards/{board_id}", response_model=schemas.BoardRead)
 def read_board(board_id: int, db: Session = Depends(get_db)):
+    sleep(1) 
     board = db.get(models.Board, board_id)
     if board is None:
         raise HTTPException(status_code=404, detail="Board not found")
     return board
 
+@app.delete("/tickets/{ticket_id}", status_code=204)
+def delete_ticket(ticket_id: int, db: Session = Depends(get_db)):
+    sleep(1)  
+    ticket = db.get(models.Ticket, ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="Ticket not found")
+    db.delete(ticket)
+    db.commit()
+
+
+@app.get("/boards", response_model=list[schemas.BoardRead])
+def read_boards(db: Session = Depends(get_db)):
+    sleep(1)  
+    return db.query(models.Board).all()
 
 @app.patch("/tickets/{ticket_id}", response_model=schemas.TicketRead)
 def update_ticket(
     ticket_id: int, changes: schemas.TicketUpdate, db: Session = Depends(get_db)
 ):
+    sleep(1)  
     ticket = db.get(models.Ticket, ticket_id)
     if ticket is None:
         raise HTTPException(status_code=404, detail="Ticket not found")
@@ -65,3 +82,19 @@ def update_ticket(
     db.refresh(ticket)
     logger.info("Updated ticket %s (fields: %s)", ticket.key, ", ".join(changes.model_fields_set))
     return ticket
+
+@app.patch("/boards/{board_id}", response_model=schemas.BoardRead)
+def update_board(board_id: int, changes: schemas.BoardUpdate, db: Session = Depends(get_db)):
+    sleep(1)  
+    board = db.get(models.Board, board_id)
+    if board is None:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    data = changes.model_dump(exclude_unset=True)
+    for field, value in data.items():
+        setattr(board, field, value)
+
+    db.commit()
+    db.refresh(board)
+    logger.info("Updated board %s (fields: %s)", board.name, ", ".join(changes.model_fields_set))
+    return board

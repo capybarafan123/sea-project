@@ -30,3 +30,5 @@ export interface Board {
 export type TicketUpdate = Partial<
   Pick<Ticket, "title" | "description" | "priority" | "assignee" | "column_id">
 >;
+
+export type BoardUpdate = Partial<Pick<Board, "name">>;
